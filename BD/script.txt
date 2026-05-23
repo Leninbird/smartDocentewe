@@ -1,0 +1,74 @@
+-- 1. Crear tablas de las dimensiones independientes (Catálogos base)
+CREATE TABLE dim_facultad (
+    ID INT PRIMARY KEY,
+    Nom_Facultad VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE dim_sede (
+    ID INT PRIMARY KEY,
+    Nom_Sede VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE dim_grado (
+    ID INT PRIMARY KEY,
+    Nom_Grado VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE dim_tiempo (
+    ID INT PRIMARY KEY,
+    Fecha DATE NOT NULL,
+    Año INT NOT NULL,
+    Mes_Num INT NOT NULL,
+    Semestre VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE dim_curso (
+    ID INT PRIMARY KEY,
+    Nombre VARCHAR(150) NOT NULL,
+    Créditos INT NOT NULL
+);
+
+-- 2. Crear dimensiones dependientes (Estructura Copo de Nieve)
+CREATE TABLE dim_escuela (
+    ID INT PRIMARY KEY,
+    Nom_Escuela VARCHAR(100) NOT NULL,
+    id_facultad INT,
+    FOREIGN KEY (id_facultad) REFERENCES dim_facultad(ID)
+);
+
+CREATE TABLE dim_carrera (
+    ID INT PRIMARY KEY,
+    id_escuela INT,
+    id_sede INT,
+    FOREIGN KEY (id_escuela) REFERENCES dim_escuela(ID),
+    FOREIGN KEY (id_sede) REFERENCES dim_sede(ID)
+);
+
+CREATE TABLE dim_docente (
+    ID INT PRIMARY KEY,
+    Nombre VARCHAR(100) NOT NULL,
+    Apellido VARCHAR(100) NOT NULL,
+    Género VARCHAR(20),
+    id_grado INT,
+    FOREIGN KEY (id_grado) REFERENCES dim_grado(ID)
+);
+
+-- 3. Crear la Tabla Central de Hechos (Fact Table)
+CREATE TABLE fact_desempeno (
+    id_carrera INT,
+    id_curso INT,
+    id_docente INT,
+    id_tiempo INT,
+    cumplimiento_silabo DECIMAL(5,2),
+    puntaje_isd DECIMAL(4,2),
+    riesgo_docente INT,
+    tasa_aprobacion DECIMAL(5,2),
+    uso_lms DECIMAL(5,2),
+    -- Definición de llaves foráneas conectadas a las dimensiones
+    FOREIGN KEY (id_carrera) REFERENCES dim_carrera(ID),
+    FOREIGN KEY (id_curso) REFERENCES dim_curso(ID),
+    FOREIGN KEY (id_docente) REFERENCES dim_docente(ID),
+    FOREIGN KEY (id_tiempo) REFERENCES dim_tiempo(ID),
+    -- Llave primaria compuesta para asegurar la unicidad del hecho
+    PRIMARY KEY (id_carrera, id_curso, id_docente, id_tiempo)
+);

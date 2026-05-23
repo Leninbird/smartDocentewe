@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Docente | UCV Business Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════ PANTALLA DE LOGIN ═══════════════ -->
+<div id="login-screen" class="overlay">
+    <div class="grid-bg"></div>
+    <div class="login-card">
+        <div class="login-brand">
+            <img src="https://www.ucv.edu.pe/wp-content/uploads/2020/01/logo-ucv.png" alt="UCV" class="logo">
+            <div class="brand-text">
+                <span class="brand-title">SMART-DOCENTE</span>
+                <span class="brand-sub">Business Intelligence · UCV</span>
+            </div>
+        </div>
+        <div class="login-divider"></div>
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="user" placeholder="Usuario" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="pass" placeholder="Contraseña" autocomplete="off">
+        </div>
+        <div class="login-hint">admin / ucv2026</div>
+        <button class="btn-primary" onclick="handleLogin()">
+            <i class="fas fa-sign-in-alt"></i> INGRESAR AL SISTEMA
+        </button>
+        <div class="login-footer">Ingeniería de Sistemas · 7mo Ciclo · 2026</div>
+    </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD PRINCIPAL ═══════════════ -->
+<main id="dashboard" class="hidden">
+
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="header-left">
+            <img src="https://www.ucv.edu.pe/wp-content/uploads/2020/01/logo-ucv.png" alt="UCV" height="38">
+            <div class="header-title">
+                <span class="ht-main">SMART-DOCENTE</span>
+                <span class="ht-sub">Panel de Inteligencia Analítica</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-pill"><i class="fas fa-user-circle"></i> Lenin Saavedra</div>
+            <button class="btn-exit" onclick="location.reload()"><i class="fas fa-power-off"></i></button>
+        </div>
+    </header>
+
+    <!-- ═══ PIPELINE STEPS NAV ═══ -->
+    <div class="pipeline-nav">
+        <div class="pipeline-track">
+            <div class="pipeline-step active" id="step-nav-1" onclick="goToStep(1)">
+                <div class="step-num">01</div>
+                <div class="step-label">Fuentes<br>de Datos</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-2" onclick="goToStep(2)">
+                <div class="step-num">02</div>
+                <div class="step-label">Staging<br>Area</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-3" onclick="goToStep(3)">
+                <div class="step-num">03</div>
+                <div class="step-label">Proceso<br>ETL</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-4" onclick="goToStep(4)">
+                <div class="step-num">04</div>
+                <div class="step-label">Data<br>Warehouse</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-5" onclick="goToStep(5)">
+                <div class="step-num">05</div>
+                <div class="step-label">Capa<br>IA</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-6" onclick="goToStep(6)">
+                <div class="step-num">06</div>
+                <div class="step-label">Capa<br>Semántica</div>
+            </div>
+            <div class="pipe-connector"></div>
+            <div class="pipeline-step" id="step-nav-7" onclick="goToStep(7)">
+                <div class="step-num">07</div>
+                <div class="step-label">Power<br>BI</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- PASO 1: FUENTES DE DATOS (Carga de CSV) -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="pipeline-section active" id="section-step-1">
+        <div class="section-header">
+            <div class="section-badge">PASO 01</div>
+            <h2>Fuentes de Datos <span>— Carga de Archivos CSV</span></h2>
+            <p>Carga los 9 archivos CSV del esquema Copo de Nieve. El sistema los validará automáticamente antes de continuar.</p>
+        </div>
+
+        <div class="upload-grid">
+            <!-- TABLAS DIMENSIÓN -->
+            <div class="upload-group">
+                <div class="upload-group-title"><i class="fas fa-table"></i> Dimensiones Independientes</div>
+                <div class="upload-cards">
+                    <div class="upload-card" id="card-dim_facultad">
+                        <div class="uc-icon"><i class="fas fa-university"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_facultad.csv</div>
+                            <div class="uc-cols">ID, Nom_Facultad</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_facultad"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_facultad')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_sede">
+                        <div class="uc-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_sede.csv</div>
+                            <div class="uc-cols">ID, Nom_Sede</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_sede"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_sede')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_grado">
+                        <div class="uc-icon"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_grado.csv</div>
+                            <div class="uc-cols">ID, Nom_Grado</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_grado"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_grado')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_tiempo">
+                        <div class="uc-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_tiempo.csv</div>
+                            <div class="uc-cols">ID, Fecha, Año, Mes_Num, Semestre</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_tiempo"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_tiempo')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_curso">
+                        <div class="uc-icon"><i class="fas fa-book"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_curso.csv</div>
+                            <div class="uc-cols">ID, Nombre, Créditos</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_curso"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_curso')">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-group">
+                <div class="upload-group-title"><i class="fas fa-project-diagram"></i> Dimensiones Dependientes</div>
+                <div class="upload-cards">
+                    <div class="upload-card" id="card-dim_escuela">
+                        <div class="uc-icon"><i class="fas fa-school"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_escuela.csv</div>
+                            <div class="uc-cols">ID, Nom_Escuela, id_facultad</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_escuela"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_escuela')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_carrera">
+                        <div class="uc-icon"><i class="fas fa-sitemap"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_carrera.csv</div>
+                            <div class="uc-cols">ID, id_escuela, id_sede</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_carrera"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_carrera')">
+                        </label>
+                    </div>
+                    <div class="upload-card" id="card-dim_docente">
+                        <div class="uc-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">dim_docente.csv</div>
+                            <div class="uc-cols">ID, Nombre, Apellido, Género, id_grado</div>
+                        </div>
+                        <div class="uc-status" id="status-dim_docente"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'dim_docente')">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-group highlight-group">
+                <div class="upload-group-title"><i class="fas fa-star"></i> Tabla Central de Hechos</div>
+                <div class="upload-cards">
+                    <div class="upload-card fact-card" id="card-fact_desempeno">
+                        <div class="uc-icon"><i class="fas fa-database"></i></div>
+                        <div class="uc-info">
+                            <div class="uc-name">fact_desempeno.csv</div>
+                            <div class="uc-cols">id_carrera, id_curso, id_docente, id_tiempo, cumplimiento_silabo, puntaje_isd, riesgo_docente, tasa_aprobacion, uso_lms</div>
+                        </div>
+                        <div class="uc-status" id="status-fact_desempeno"><i class="fas fa-circle-notch fa-spin"></i> Esperando</div>
+                        <label class="uc-btn">
+                            <i class="fas fa-upload"></i>
+                            <input type="file" accept=".csv" onchange="handleFileUpload(event, 'fact_desempeno')">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen de carga -->
+        <div class="upload-summary" id="upload-summary">
+            <div class="summary-bar">
+                <div class="sb-label">Archivos cargados:</div>
+                <div class="sb-count" id="sb-count">0 / 9</div>
+                <div class="sb-progress-track">
+                    <div class="sb-progress-fill" id="sb-progress" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-next" id="btn-step1-next" onclick="goToStep(2)" disabled>
+                Continuar a Staging Area <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- PASO 2: STAGING AREA               -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-2">
+        <div class="section-header">
+            <div class="section-badge">PASO 02</div>
+            <h2>Staging Area <span>— Landing Zone / Raw Data</span></h2>
+            <p>Vista previa de los datos crudos recibidos. Aquí se visualizan los registros tal como fueron importados antes de cualquier transformación.</p>
+        </div>
+
+        <div class="table-selector">
+            <label>Ver tabla:</label>
+            <select id="staging-table-sel" onchange="renderStagingTable()">
+                <option value="dim_facultad">dim_facultad</option>
+                <option value="dim_sede">dim_sede</option>
+                <option value="dim_grado">dim_grado</option>
+                <option value="dim_tiempo">dim_tiempo</option>
+                <option value="dim_curso">dim_curso</option>
+                <option value="dim_escuela">dim_escuela</option>
+                <option value="dim_carrera">dim_carrera</option>
+                <option value="dim_docente">dim_docente</option>
+                <option value="fact_desempeno">fact_desempeno</option>
+            </select>
+        </div>
+
+        <div class="data-table-wrap" id="staging-table-wrap">
+            <div class="empty-state"><i class="fas fa-inbox"></i><br>Carga archivos en el Paso 1 para ver los datos aquí.</div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-next" onclick="goToStep(3)">Continuar a ETL <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- PASO 3: PROCESO ETL                -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-3">
+        <div class="section-header">
+            <div class="section-badge">PASO 03</div>
+            <h2>Proceso ETL <span>— Extract · Transform · Load</span></h2>
+            <p>Validación y limpieza de datos. El sistema detecta problemas y aplica reglas de negocio sobre los registros cargados.</p>
+        </div>
+
+        <div class="etl-phases">
+            <!-- EXTRACT -->
+            <div class="etl-phase">
+                <div class="etl-phase-header extract">
+                    <i class="fas fa-download"></i>
+                    <span>EXTRACT</span>
+                </div>
+                <div class="etl-phase-body">
+                    <div class="etl-stat" id="etl-total-rows">Total registros leídos: <strong>—</strong></div>
+                    <div class="etl-stat" id="etl-total-tables">Tablas cargadas: <strong>—</strong></div>
+                </div>
+            </div>
+            <div class="etl-arrow"><i class="fas fa-chevron-right"></i></div>
+
+            <!-- TRANSFORM -->
+            <div class="etl-phase">
+                <div class="etl-phase-header transform">
+                    <i class="fas fa-cogs"></i>
+                    <span>TRANSFORM</span>
+                </div>
+                <div class="etl-phase-body" id="etl-transform-body">
+                    <div class="etl-stat">Esperando análisis...</div>
+                </div>
+            </div>
+            <div class="etl-arrow"><i class="fas fa-chevron-right"></i></div>
+
+            <!-- LOAD -->
+            <div class="etl-phase">
+                <div class="etl-phase-header load">
+                    <i class="fas fa-upload"></i>
+                    <span>LOAD</span>
+                </div>
+                <div class="etl-phase-body" id="etl-load-body">
+                    <div class="etl-stat">Esperando ETL...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOG DE VALIDACIÓN -->
+        <div class="validation-log-wrap">
+            <div class="vl-header">
+                <i class="fas fa-terminal"></i> Log de Validación
+                <span class="vl-badge" id="vl-errors">0 errores</span>
+                <span class="vl-badge ok" id="vl-ok">0 ok</span>
+            </div>
+            <div class="validation-log" id="validation-log">
+                <div class="log-line info">[SISTEMA] Esperando datos del paso anterior...</div>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-next" id="btn-step3-next" onclick="runETLAndNext()">
+                Ejecutar ETL y Continuar <i class="fas fa-play"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- PASO 4: DATA WAREHOUSE — Tablas del DW         -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-4">
+        <div class="section-header">
+            <div class="section-badge">PASO 04</div>
+            <h2>Data Warehouse <span>— Modelo Copo de Nieve</span></h2>
+            <p>Datos validados insertados (o actualizados) en las tablas del DW. Vista del esquema relacional activo.</p>
+        </div>
+
+        <!-- Diagrama del copo de nieve -->
+        <div class="snowflake-diagram">
+            <div class="sf-node fact-node">
+                <div class="sf-title"><i class="fas fa-star"></i> fact_desempeno</div>
+                <div class="sf-rows" id="sf-fact-rows">— filas</div>
+            </div>
+            <div class="sf-row">
+                <div class="sf-node dim-node">
+                    <div class="sf-title">dim_carrera</div>
+                    <div class="sf-rows" id="sf-carrera-rows">— filas</div>
+                    <div class="sf-children">
+                        <div class="sf-node dim-node small">
+                            <div class="sf-title">dim_escuela</div>
+                            <div class="sf-rows" id="sf-escuela-rows">— filas</div>
+                            <div class="sf-children">
+                                <div class="sf-node dim-node small">
+                                    <div class="sf-title">dim_facultad</div>
+                                    <div class="sf-rows" id="sf-facultad-rows">— filas</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sf-node dim-node small">
+                            <div class="sf-title">dim_sede</div>
+                            <div class="sf-rows" id="sf-sede-rows">— filas</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sf-node dim-node">
+                    <div class="sf-title">dim_docente</div>
+                    <div class="sf-rows" id="sf-docente-rows">— filas</div>
+                    <div class="sf-children">
+                        <div class="sf-node dim-node small">
+                            <div class="sf-title">dim_grado</div>
+                            <div class="sf-rows" id="sf-grado-rows">— filas</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sf-node dim-node">
+                    <div class="sf-title">dim_curso</div>
+                    <div class="sf-rows" id="sf-curso-rows">— filas</div>
+                </div>
+                <div class="sf-node dim-node">
+                    <div class="sf-title">dim_tiempo</div>
+                    <div class="sf-rows" id="sf-tiempo-rows">— filas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SQL generado -->
+        <div class="sql-viewer-wrap">
+            <div class="sv-header"><i class="fas fa-code"></i> SQL Generado (INSERT / UPDATE ON CONFLICT)</div>
+            <div class="sql-viewer" id="sql-viewer">-- El SQL generado aparecerá aquí tras el ETL...</div>
+        </div>
+
+        <!-- Vista de tabla DW -->
+        <div class="table-selector" style="margin-top:24px">
+            <label>Explorar tabla DW:</label>
+            <select id="dw-table-sel" onchange="renderDWTable()">
+                <option value="dim_facultad">dim_facultad</option>
+                <option value="dim_sede">dim_sede</option>
+                <option value="dim_grado">dim_grado</option>
+                <option value="dim_tiempo">dim_tiempo</option>
+                <option value="dim_curso">dim_curso</option>
+                <option value="dim_escuela">dim_escuela</option>
+                <option value="dim_carrera">dim_carrera</option>
+                <option value="dim_docente">dim_docente</option>
+                <option value="fact_desempeno">fact_desempeno</option>
+            </select>
+        </div>
+        <div class="data-table-wrap" id="dw-table-wrap">
+            <div class="empty-state"><i class="fas fa-database"></i><br>Ejecuta el ETL para poblar el Data Warehouse.</div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(3)"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-next" onclick="goToStep(5)">Continuar a Capa IA <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- PASO 5: CAPA IA                    -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-5">
+        <div class="section-header">
+            <div class="section-badge">PASO 05</div>
+            <h2>Capa de IA <span>— Predicciones y Proyecciones</span></h2>
+            <p>Motor de inferencia analítica sobre los datos del DW. Detecta patrones, proyecta tendencias y clasifica riesgo docente.</p>
+        </div>
+
+        <div id="ia-graficos-container" style="display:flex;flex-direction:column;gap:32px;margin-bottom:28px;"></div>
+
+        <div class="chart-section">
+            <h3><i class="fas fa-chart-area"></i> Tendencia Histórica ISD + Proyección IA</h3>
+            <div class="chart-wrap">
+                <canvas id="ia-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(4)"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-next" onclick="goToStep(6)">Continuar a Capa Semántica <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- PASO 6: CAPA SEMÁNTICA (KPIs)      -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-6">
+        <div class="section-header">
+            <div class="section-badge">PASO 06</div>
+            <h2>Capa Semántica <span>— KPIs y Modelo Analítico</span></h2>
+            <p>Métricas de negocio calculadas, reglas semánticas y catálogo de indicadores listos para consumo por Power BI.</p>
+        </div>
+
+        <!-- FILTROS -->
+        <nav class="filters">
+            <div class="filter-group">
+                <label><i class="fas fa-university"></i> Facultad:</label>
+                <select id="selFacultad" onchange="actualizarFiltrosEscuela()">
+                    <option value="all">Todas las Facultades</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-graduation-cap"></i> Escuela:</label>
+                <select id="selCarrera" onchange="aplicarFiltros()">
+                    <option value="all">Todas las Carreras</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-map-marker-alt"></i> Sede:</label>
+                <select id="selSede" onchange="aplicarFiltros()">
+                    <option value="all">Todas las Sedes</option>
+                </select>
+            </div>
+        </nav>
+
+        <!-- KPI Cards -->
+        <section class="kpi-container">
+            <div class="kpi-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>ISD Promedio Global</h3>
+                <p id="kpi-isd">0.00</p>
+            </div>
+            <div class="kpi-card">
+                <i class="fas fa-user-check"></i>
+                <h3>% Aprobación General</h3>
+                <p id="kpi-aprob">0%</p>
+            </div>
+            <div class="kpi-card danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Casos Críticos</h3>
+                <p id="kpi-riesgo">0</p>
+            </div>
+            <div class="kpi-card warning">
+                <i class="fas fa-brain"></i>
+                <h3>Proyección IA</h3>
+                <p id="kpi-pred">---</p>
+            </div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="charts-grid-container">
+            <div class="charts-row">
+                <div class="chart-box size-2x">
+                    <h4><i class="fas fa-bar-chart"></i> Calidad Pedagógica por Docente (ISD vs Aprobación)</h4>
+                    <div class="canvas-container"><canvas id="mainChart"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <h4><i class="fas fa-pie-chart"></i> Proporción de Riesgo Académico</h4>
+                    <div class="canvas-container"><canvas id="pieChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-box">
+                    <h4><i class="fas fa-line-chart"></i> Tendencia Histórica ISD</h4>
+                    <div class="canvas-container"><canvas id="trendChart"></canvas></div>
+                </div>
+                <div class="chart-box size-2x">
+                    <h4><i class="fas fa-tasks"></i> Top ISD por Escuela Profesional</h4>
+                    <div class="canvas-container"><canvas id="schoolChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row full-width">
+                <div class="chart-box">
+                    <h4><i class="fas fa-laptop-code"></i> Adopción Digital: LMS vs Sílabo</h4>
+                    <div class="canvas-container large-canvas"><canvas id="lmsChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(5)"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-next" onclick="goToStep(7)">Ir a Power BI <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- PASO 7: POWER BI                   -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="pipeline-section" id="section-step-7">
+        <div class="section-header">
+            <div class="section-badge">PASO 07</div>
+            <h2>Visualización BI <span>— Power BI</span></h2>
+            <p>Pipeline completo. Los datos ya están en el DW, los KPIs calculados y el modelo semántico listo. Presiona el botón para abrir el reporte en Power BI.</p>
+        </div>
+
+        <div class="pbi-summary">
+            <div class="pbi-check-item done"><i class="fas fa-check-circle"></i> Datos cargados en staging</div>
+            <div class="pbi-check-item done"><i class="fas fa-check-circle"></i> ETL ejecutado correctamente</div>
+            <div class="pbi-check-item done"><i class="fas fa-check-circle"></i> Data Warehouse poblado</div>
+            <div class="pbi-check-item done"><i class="fas fa-check-circle"></i> Predicciones IA calculadas</div>
+            <div class="pbi-check-item done"><i class="fas fa-check-circle"></i> KPIs del modelo semántico listos</div>
+        </div>
+
+        <div class="pbi-export-section">
+            <div class="pbi-logo-area">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI" height="60">
+                <div class="pbi-title">Microsoft Power BI</div>
+                <div class="pbi-sub">Dashboards Ejecutivos · Filtros Interactivos · KPIs en Tiempo Real</div>
+            </div>
+
+            <div class="pbi-features">
+                <div class="pbi-feat"><i class="fas fa-tachometer-alt"></i> Dashboards Ejecutivos</div>
+                <div class="pbi-feat"><i class="fas fa-filter"></i> Filtros Interactivos</div>
+                <div class="pbi-feat"><i class="fas fa-clock"></i> KPIs en Tiempo Real</div>
+                <div class="pbi-feat"><i class="fas fa-search-plus"></i> Análisis Drill-Down</div>
+                <div class="pbi-feat"><i class="fas fa-file-export"></i> Exportación de Reportes</div>
+                <div class="pbi-feat"><i class="fas fa-bell"></i> Alertas y Notificaciones</div>
+            </div>
+
+            <div class="pbi-actions">
+                <button class="btn-pbi-export" onclick="exportarParaPowerBI()">
+                    <i class="fas fa-download"></i> Exportar CSV para Power BI
+                </button>
+                <button class="btn-pbi-open" onclick="abrirPowerBI()">
+                    <i class="fas fa-external-link-alt"></i> Abrir en Power BI
+                </button>
+            </div>
+
+            <div class="pbi-status" id="pbi-status"></div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn-back" onclick="goToStep(6)"><i class="fas fa-arrow-left"></i> Volver a KPIs</button>
+            <button class="btn-restart" onclick="location.reload()"><i class="fas fa-redo"></i> Reiniciar Pipeline</button>
+        </div>
+    </section>
+
+</main>
+<script src="api_client.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
