@@ -285,3 +285,52 @@ def get_graficos_ia():
         return {"graficos": graficos}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ══════════════════════════════════════════════════════════════════════════
+#  EXPORTAR CSVs LIMPIOS A CARPETA data/
+# ══════════════════════════════════════════════════════════════════════════
+import csv
+from pathlib import Path
+
+@app.post("/etl/exportar-csv", tags=["ETL"])
+def exportar_csv_limpios():
+    """
+    Exporta todas las tablas del DW como CSVs limpios
+    a la carpeta ../data/ (relativa al backend).
+    Se llama automáticamente al final del ETL.
+    """
+    data_dir = Path(__file__).parent.parent / "data"
+    data_dir.mkdir(exist_ok=True)
+
+    exportados = []
+    errores = []
+
+    for tabla in [
+        "dim_facultad", "dim_sede", "dim_grado", "dim_tiempo",
+        "dim_curso", "dim_escuela", "dim_carrera", "dim_docente",
+        "fact_desempeno"
+    ]:
+        try:
+            rows = _query(f"SELECT * FROM {tabla}")
+            if not rows:
+                continue
+
+            csv_path = data_dir / f"{tabla}.csv"
+            cols = list(rows[0].keys())
+
+            with open(csv_path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=cols)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            exportados.append({"tabla": tabla, "filas": len(rows), "archivo": str(csv_path)})
+        except Exception as e:
+            errores.append({"tabla": tabla, "error": str(e)})
+
+    return {
+        "success": len(errores) == 0,
+        "exportados": exportados,
+        "errores": errores,
+        "directorio": str(data_dir)
+    }

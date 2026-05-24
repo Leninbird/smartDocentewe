@@ -150,3 +150,6 @@ async function apiPredictOne(docente) {
 async function apiGetGraficosIA() {
     return await apiFetch('/ml/graficos');
 }
+async function apiExportarCSV() {
+    return await apiFetch('/etl/exportar-csv', { method: 'POST' });
+}

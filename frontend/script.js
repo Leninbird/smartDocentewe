@@ -22,14 +22,14 @@ const SCHEMAS = {
     dim_facultad:  ['ID', 'Nom_Facultad'],
     dim_sede:      ['ID', 'Nom_Sede'],
     dim_grado:     ['ID', 'Nom_Grado'],
-    dim_tiempo:    ['ID', 'Fecha', 'Año', 'Mes_Num', 'Semestre'],
-    dim_curso:     ['ID', 'Nombre', 'Créditos'],
+    dim_tiempo:    ['ID', 'Fecha', 'Semestre', 'Mes_Num', 'Anio'],
+    dim_curso:     ['ID', 'Nombre', 'Créditos', 'id_facultad'],
     dim_escuela:   ['ID', 'Nom_Escuela', 'id_facultad'],
     dim_carrera:   ['ID', 'id_escuela', 'id_sede'],
-    dim_docente:   ['ID', 'Nombre', 'Apellido', 'Género', 'id_grado'],
-    fact_desempeno:['id_carrera','id_curso','id_docente','id_tiempo',
-                    'cumplimiento_silabo','puntaje_isd','riesgo_docente',
-                    'tasa_aprobacion','uso_lms']
+    dim_docente:   ['ID', 'Nombre', 'Apellido', 'Genero', 'id_grado'],
+    fact_desempeno:['id_docente','id_curso','id_tiempo','id_carrera',
+                    'puntaje_isd','tasa_aprobacion','cumplimiento_silabo',
+                    'uso_lms','riesgo_docente']
 };
 
 // ── Chart instances ──
@@ -389,6 +389,13 @@ if (apiResult?.success) {
     addLog(`✔ Persistido en SQLite — ${apiResult.total_rows} filas`, 'ok');
     addLog(`  ${apiResult.nulls_fixed} nulos corregidos, ${apiResult.duplicates} duplicados`, 'warn');
     await apiSyncDW();
+    // Exportar CSVs limpios a carpeta data/
+const exportResult = await apiExportarCSV();
+if (exportResult?.success) {
+    addLog(`✔ CSVs limpios exportados a carpeta data/ — ${exportResult.exportados.length} archivos`, 'ok');
+} else {
+    addLog('⚠ Error al exportar CSVs', 'warn');
+}
     addLog('✔ DW sincronizado desde servidor', 'ok');
     apiTrainML().then(() => console.log('ML entrenado'));
 } else {
