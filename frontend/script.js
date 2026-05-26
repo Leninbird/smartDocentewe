@@ -77,6 +77,9 @@ document.head.appendChild(styleEl);
 // ════════════════════════════════════════
 //  NAVEGACIÓN DE PASOS
 // ════════════════════════════════════════
+// ════════════════════════════════════════
+//  NAVEGACIÓN DE PASOS
+// ════════════════════════════════════════
 let currentStep = 1;
 
 function goToStep(n) {
@@ -99,14 +102,64 @@ function goToStep(n) {
         document.getElementById(`step-nav-${i}`)?.classList.add('done');
     }
 
-    // Acciones al entrar en cada paso
+    // ── Acciones al entrar en cada paso ──────────────────────────────────
     if (n === 2) renderStagingTable();
     if (n === 3) prepararETL();
     if (n === 4) renderDWView();
-    if (n === 5) renderIALayer();  // ya es async, se llama igual
+    
+    // PASO 5: Prepara únicamente la vista vacía (Espera la acción del botón)
+    if (n === 5) {
+        document.getElementById('ia-graficos-container').innerHTML = `
+            <div style="text-align:center; padding:40px; color:#aaa; border: 2px dashed #ccc; border-radius: 8px; background: #fafafa;">
+                <i class="fas fa-brain fa-2x" style="color: #003366; margin-bottom: 12px;"></i>
+                <br>
+                <strong>Modelo de Inteligencia Artificial Analítica Listo</strong>
+                <br>
+                <span style="font-size: 0.9rem;">Presiona el botón superior para detonar el modelo de Machine Learning en la nube.</span>
+            </div>`;
+    }
+    
     if (n === 6) inicializarCapaSemantica();
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── FUNCIÓN INDEPENDIENTE (AFUERA DE GOTOMETHOD) ───────────────────────────
+// 🔥 ESTA FUNCIÓN SE ENCARGA DE PINTAR LAS IMÁGENES AL DETONAR EL BOTÓN
+function renderizarGraficosEnPantalla(graficos) {
+    const container = document.getElementById('ia-graficos-container');
+    if (!container) return;
+
+    container.innerHTML = graficos.map((g, i) => `
+        <div style="background:white; border-radius:10px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.08); margin-bottom: 20px;">
+            <div style="margin-bottom:14px;">
+                <span style="background:#003366; color:white; font-size:0.7rem; padding:3px 10px; border-radius:4px; letter-spacing:2px;">PREGUNTA ${i+1} — PREDICTIVA</span>
+            </div>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:0.82rem;">
+                <thead>
+                    <tr style="background:#ED1C24; color:white;">
+                        <th style="padding:8px 12px;">Caso de uso IA</th>
+                        <th style="padding:8px 12px;">Pregunta predictiva</th>
+                        <th style="padding:8px 12px;">Aprendizaje</th>
+                        <th style="padding:8px 12px;">Algoritmo</th>
+                        <th style="padding:8px 12px;">Exactitud / precisión real</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background:#f9f9f9; text-align:center;">
+                        <td style="padding:8px 12px;">Predicción de desempeño docente</td>
+                        <td style="padding:8px 12px;">${g.pregunta}</td>
+                        <td style="padding:8px 12px;">${g.aprendizaje}</td>
+                        <td style="padding:8px 12px;">${g.algoritmo}</td>
+                        <td style="padding:8px 12px; font-weight:700; color:#003366;">${g.exactitud}%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="text-align:center;">
+                <img src="data:image/png;base64,${g.imagen}" style="max-width:100%; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+    `).join('');
 }
 
 function hayDatosCargados() {

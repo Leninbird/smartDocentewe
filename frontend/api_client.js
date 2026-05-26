@@ -1,14 +1,14 @@
 /**
- * api_client.js  —  Conector entre el frontend Smart-Docente y la API Python
+ * api_client.js  —  Conector híbrido entre el frontend Smart-Docente, API Local e IA en Google Colab
  *
  * Incluye este archivo en index.html ANTES de script.js:
- *   <script src="api_client.js"></script>
- *
- * Todas las funciones son async y retornan el JSON de la API.
- * Si la API no está disponible, el frontend sigue funcionando en modo local.
+ * <script src="api_client.js"></script>
  */
 
 const API_BASE = 'http://localhost:8000';
+
+// 🔗 URL pública de Ngrok generada en tu Google Colab
+const API_COLAB = 'https://nebulizer-marxism-outing.ngrok-free.dev';
 
 // ── Utilidad ────────────────────────────────────────────────────────────────
 async function apiFetch(path, options = {}) {
@@ -109,33 +109,37 @@ async function apiPredictOne(docente) {
     });
 }
 
-// ── Integración con el pipeline del frontend ─────────────────────────────────
+// ── Capa de Gráficos IA Forzada y Corregida ─────────────────────────────────
+async function apiGetGraficosIA() {
+    if (API_COLAB && !API_COLAB.includes('CAMBIA_ESTO')) {
+        try {
+            console.log(`%c[API-IA] 🚀 Intentando conectar con Google Colab: ${API_COLAB}/ml/graficos`, "color: #3498db; font-weight: bold;");
+            
+            const response = await fetch(`${API_COLAB}/ml/graficos`, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                console.log("%c[API-IA] ✔ ¡Éxito! Datos y gráficos obtenidos desde Colab.", "color: #2ecc71; font-weight: bold;");
+                return data;
+            }
+            
+            throw new Error(`Colab respondió con HTTP ${response.status}`);
+        } catch (e) {
+            console.error("%c[API-IA] ❌ Error real en la conexión con Colab:", "color: #e74c3c; font-weight: bold;", e.message);
+        }
+    }
 
-/**
- * Llama a la API tras el ETL local y muestra el resultado en el log.
- * Reemplaza la lógica de `runETLAndNext` para usar el backend real.
- *
- * Uso en script.js — reemplaza la llamada a goToStep(4) al final de runETLAndNext:
- *
- *   const apiResult = await apiRunETL(staging);
- *   if (apiResult?.success) {
- *       await apiSyncDW();     // sobreescribe dw[] con datos del servidor
- *       addLog('✔ ETL persistido en SQL Server', 'ok');
- *   }
- *   goToStep(4);
- */
+    // Fallback: Si el backend local (VS Code) está encendido, lo busca ahí como segunda opción
+    console.warn("[API-IA] ⚠ Usando el backend local (localhost:8000) como respaldo.");
+    return await apiFetch('/ml/graficos');
+}
 
-/**
- * Integra ML en el Paso 5.
- * Llama a esta función dentro de renderIALayer() para obtener predicciones reales.
- *
- *   const pred = await apiPredictGlobal();
- *   if (pred) {
- *       document.getElementById('ia-isd-pred').textContent = pred.promedio_isd;
- *       document.getElementById('ia-risk-count').textContent = pred.riesgo_count;
- *       // etc.
- *   }
- */
+async function apiExportarCSV() {
+    return await apiFetch('/etl/exportar-csv', { method: 'POST' });
+}
 
 // ── Verificación al cargar ───────────────────────────────────────────────────
 (async () => {
@@ -147,9 +151,3 @@ async function apiPredictOne(docente) {
         console.warn('[Smart-Docente API] ⚠ Backend no disponible — modo local activado');
     }
 })();
-async function apiGetGraficosIA() {
-    return await apiFetch('/ml/graficos');
-}
-async function apiExportarCSV() {
-    return await apiFetch('/etl/exportar-csv', { method: 'POST' });
-}
