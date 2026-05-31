@@ -37,7 +37,8 @@ let chartBarra, chartPie, chartTrend, chartSchool, chartLms, chartIaTrend;
 
 // ── Estado del pipeline ──
 let etlExecuted = false;
-
+let iaYaProcesada = false;  // ← AGREGAR ESTA LÍNEA
+let iaGraficosHTML = '';
 // ════════════════════════════════════════
 //  LOGIN
 // ════════════════════════════════════════
@@ -109,15 +110,25 @@ function goToStep(n) {
     
     // PASO 5: Prepara únicamente la vista vacía (Espera la acción del botón)
     if (n === 5) {
-        document.getElementById('ia-graficos-container').innerHTML = `
-            <div style="text-align:center; padding:40px; color:#aaa; border: 2px dashed #ccc; border-radius: 8px; background: #fafafa;">
-                <i class="fas fa-brain fa-2x" style="color: #003366; margin-bottom: 12px;"></i>
-                <br>
-                <strong>Modelo de Inteligencia Artificial Analítica Listo</strong>
-                <br>
-                <span style="font-size: 0.9rem;">Presiona el botón superior para detonar el modelo de Machine Learning en la nube.</span>
-            </div>`;
+    const btn = document.getElementById('btn-ejecutar-ia');
+    const container = document.getElementById('ia-graficos-container');
+    
+    if (iaGraficosHTML) {
+        // Ya se procesó antes — restaurar gráficos y mantener botón verde
+        container.innerHTML = iaGraficosHTML;
+        btn.disabled = true;
+        btn.style.backgroundColor = '#27ae60';
+        btn.style.cursor = 'default';
+        btn.innerHTML = `<i class="fas fa-check-circle"></i> IA PROCESADA EXITOSAMENTE`;
+    } else {
+        // Primera vez — estado inicial
+        container.innerHTML = '';
+        btn.disabled = false;
+        btn.style.backgroundColor = '#ED1C24';
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = `<i class="fas fa-brain"></i> PROCESAR INTELIGENCIA ARTIFICIAL EN LA NUBE`;
     }
+}
     
     if (n === 6) inicializarCapaSemantica();
 
@@ -126,11 +137,12 @@ function goToStep(n) {
 
 // ── FUNCIÓN INDEPENDIENTE (AFUERA DE GOTOMETHOD) ───────────────────────────
 // 🔥 ESTA FUNCIÓN SE ENCARGA DE PINTAR LAS IMÁGENES AL DETONAR EL BOTÓN
+// ✅ ASÍ DEBE QUEDAR
 function renderizarGraficosEnPantalla(graficos) {
     const container = document.getElementById('ia-graficos-container');
     if (!container) return;
 
-    container.innerHTML = graficos.map((g, i) => `
+    const nuevoHTML = graficos.map((g, i) => `
         <div style="background:white; border-radius:10px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.08); margin-bottom: 20px;">
             <div style="margin-bottom:14px;">
                 <span style="background:#003366; color:white; font-size:0.7rem; padding:3px 10px; border-radius:4px; letter-spacing:2px;">PREGUNTA ${i+1} — PREDICTIVA</span>
@@ -160,6 +172,9 @@ function renderizarGraficosEnPantalla(graficos) {
             </div>
         </div>
     `).join('');
+
+    container.innerHTML = nuevoHTML;   // ✅ ahora sí existe
+    iaGraficosHTML = nuevoHTML;        // ✅ se guarda correctamente
 }
 
 function hayDatosCargados() {

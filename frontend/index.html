@@ -630,30 +630,34 @@ async function detonarProcesamientoIA() {
     const btn = document.getElementById('btn-ejecutar-ia');
     const urlColab = 'https://nebulizer-marxism-outing.ngrok-free.dev';
     
-    btn.disabled = true;
     btn.style.backgroundColor = '#7f8c8d';
+    btn.style.cursor = 'not-allowed';
     btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> PROCESANDO EN GOOGLE COLAB...`;
 
-    // 1. Abrir la pestaña externa con el JSON analítico en bruto
-    console.log("[SISTEMA] Abriendo JSON en pestaña externa automáticamente...");
     window.open(`${urlColab}/ml/graficos`, '_blank');
 
-    // 2. Ejecutar la llamada a la nube y renderizar las imágenes en la web
     try {
         if (typeof apiGetGraficosIA === 'function') {
             const data = await apiGetGraficosIA();
-            if (data && data.graficos && typeof renderizarGraficosEnPantalla === 'function') {
+            if (data && data.graficos && data.graficos.length > 0) {
                 renderizarGraficosEnPantalla(data.graficos);
+                // ← GUARDAR el HTML para restaurarlo al volver
+                iaGraficosHTML = document.getElementById('ia-graficos-container').innerHTML;
+            } else {
+                throw new Error('Sin gráficos');
             }
         }
-        
+        btn.disabled = true;
         btn.style.backgroundColor = '#27ae60';
+        btn.style.cursor = 'default';
         btn.innerHTML = `<i class="fas fa-check-circle"></i> IA PROCESADA EXITOSAMENTE`;
+
     } catch (error) {
-        console.error("[SISTEMA] Error en pipeline de IA:", error);
+        console.error("[SISTEMA] Error:", error);
         btn.disabled = false;
         btn.style.backgroundColor = '#ED1C24';
-        btn.innerHTML = `<i class="fas fa-redo"></i> REINTENTAR PROCESAMIENTO`;
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = `<i class="fas fa-brain"></i> PROCESAR INTELIGENCIA ARTIFICIAL EN LA NUBE`;
     }
 }
 </script>
